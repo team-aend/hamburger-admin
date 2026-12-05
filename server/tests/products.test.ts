@@ -66,6 +66,12 @@ describe('상품 관리', () => {
     assert.equal(missing.body.code, 'INVALID_REFERENCE');
   });
 
+  it('"기간 한정 판매"(TEMPORARY) 상태로는 새로 저장하지 않는다', async () => {
+    const res = await t.request('POST', '/api/admin/products', productInput({ slug: 'temporary', status: 'TEMPORARY' }));
+    assert.equal(res.status, 400);
+    assert.match(res.body.message, /한정 메뉴/);
+  });
+
   it('기본 구성을 바꾸고 영양 정보를 끄면 그대로 저장된다 (기본 구성 고유 제약)', async () => {
     const detail = (await t.request('GET', `/api/admin/products/${productId}`)).body;
     const variants = detail.variants.map((v: Record<string, unknown>) => ({

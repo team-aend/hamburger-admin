@@ -92,4 +92,22 @@ describe('브랜드 관리와 대시보드', () => {
     );
     assert.equal(meta.brands[0].isActive, true);
   });
+
+  it('대시보드: 한정 메뉴 종료일 없음, 종료일 지난 판매 중 상품', async () => {
+    const add = async (slug: string, overrides: Record<string, unknown>) => {
+      const res = await t.request('POST', '/api/admin/products', productInput({ slug, name: slug, ...overrides }));
+      assert.equal(res.status, 201, JSON.stringify(res.body));
+    };
+    await add('limited-open', { isLimited: true });
+    await add('limited-running', { isLimited: true, releasedAt: '2026-01-01', discontinuedAt: '2999-12-31' });
+    await add('limited-ended', { isLimited: true, releasedAt: '2020-01-01', discontinuedAt: '2020-01-31' });
+    await add('regular-ended', { discontinuedAt: '2020-01-31' });
+    await add('ended-and-closed', { isLimited: true, status: 'DISCONTINUED', discontinuedAt: '2020-01-31' });
+
+    const dash = (await t.request('GET', '/api/admin/dashboard')).body;
+    const samples = (code: string) =>
+      dash.warnings.find((w: { code: string }) => w.code === code).samples.map((s: { name: string }) => s.name).sort();
+    assert.deepEqual(samples('LIMITED_NO_END_DATE'), ['limited-open']);
+    assert.deepEqual(samples('PAST_END_DATE'), ['limited-ended', 'regular-ended'], '판매 종료 상태는 경고하지 않는다');
+  });
 });

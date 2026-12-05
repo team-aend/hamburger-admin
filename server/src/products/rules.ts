@@ -6,6 +6,11 @@ import { badRequest } from '../http/errors.js';
  */
 
 export const PRODUCT_STATUSES = ['ACTIVE', 'DISCONTINUED', 'UPCOMING', 'TEMPORARY'] as const;
+/**
+ * TEMPORARY(기간 한정 판매)는 새로 저장하지 않는다. 사용자 사이트가 판매 중(ACTIVE)만 보여주기 때문이다.
+ * 기간 한정 메뉴는 판매 중 + 한정 메뉴(isLimited) + 판매 기간으로 표시한다. 기존 값은 읽을 수 있게 목록에 남긴다.
+ */
+export const RETIRED_STATUSES: readonly ProductStatus[] = ['TEMPORARY'];
 export const VARIANT_TYPES = ['SINGLE', 'SET', 'LARGE_SET'] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 export type VariantType = (typeof VARIANT_TYPES)[number];
@@ -163,6 +168,9 @@ export function parseProductInput(body: unknown): ProductInput {
 
   const status = body.status;
   if (!PRODUCT_STATUSES.includes(status as ProductStatus)) throw badRequest('INVALID_INPUT', '판매 상태가 올바르지 않습니다.');
+  if (RETIRED_STATUSES.includes(status as ProductStatus)) {
+    throw badRequest('INVALID_INPUT', '"기간 한정 판매" 상태는 더 쓰지 않습니다. 판매 중으로 두고 한정 메뉴와 판매 종료일을 입력해 주세요.');
+  }
 
   if (!Array.isArray(body.variants) || body.variants.length === 0) {
     throw badRequest('VARIANT_REQUIRED', '구성을 하나 이상 추가해 주세요.');

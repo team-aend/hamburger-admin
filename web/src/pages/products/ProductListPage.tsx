@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '@/api/admin';
 import type { ProductListItem, ProductStatus } from '@/api/types';
-import { formatWon, STATUS_COLOR, STATUS_LABEL } from '@/lib/labels';
+import { formatWon, STATUS_COLOR, STATUS_LABEL, STATUS_OPTIONS } from '@/lib/labels';
 
 const PAGE_SIZE = 20;
 
@@ -67,7 +67,7 @@ export function ProductListPage() {
           placeholder="판매 상태"
           value={status}
           onChange={(value) => update({ status: value })}
-          options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))}
+          options={STATUS_OPTIONS}
           style={{ width: 160 }}
         />
       </Flex>

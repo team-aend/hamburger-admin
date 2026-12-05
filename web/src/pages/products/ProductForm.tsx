@@ -16,7 +16,7 @@ import {
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import type { AdminMeta, Nutrition, ProductDetail, ProductInput, ProductStatus, VariantType } from '@/api/types';
-import { INGREDIENT_GROUP_LABEL, STATUS_LABEL, VARIANT_TYPE_LABEL } from '@/lib/labels';
+import { INGREDIENT_GROUP_LABEL, STATUS_OPTIONS, VARIANT_TYPE_LABEL } from '@/lib/labels';
 
 const NUTRITION_FIELDS: { name: keyof Nutrition; label: string; unit: string }[] = [
   { name: 'caloriesKcal', label: '열량', unit: 'kcal' },
@@ -144,6 +144,8 @@ interface Props {
 export function ProductForm({ meta, product, saving, onSubmit }: Props) {
   const [form] = Form.useForm<FormValues>();
   const isNew = !product;
+  const isLimited = Form.useWatch('isLimited', form);
+  const discontinuedAt = Form.useWatch('discontinuedAt', form);
 
   // 같은 그룹끼리 묶어서 보여준다. 선택한 순서가 표시 순서(sort_order)가 된다.
   const ingredientOptions = (Object.keys(INGREDIENT_GROUP_LABEL) as (keyof typeof INGREDIENT_GROUP_LABEL)[]).map(
@@ -198,11 +200,16 @@ export function ProductForm({ meta, product, saving, onSubmit }: Props) {
           </Col>
           <Col xs={12} md={6}>
             <Form.Item name="status" label="판매 상태" rules={[{ required: true }]}>
-              <Select options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))} />
+              <Select options={STATUS_OPTIONS} />
             </Form.Item>
           </Col>
           <Col xs={12} md={6}>
-            <Form.Item name="isLimited" label="한정 메뉴" valuePropName="checked">
+            <Form.Item
+              name="isLimited"
+              label="한정 메뉴"
+              valuePropName="checked"
+              tooltip="기간 한정·이벤트 메뉴입니다. 판매 상태는 판매 중으로 두고 출시일과 판매 종료일로 기간을 정합니다."
+            >
               <Switch />
             </Form.Item>
           </Col>
@@ -212,7 +219,12 @@ export function ProductForm({ meta, product, saving, onSubmit }: Props) {
             </Form.Item>
           </Col>
           <Col xs={12} md={6}>
-            <Form.Item name="discontinuedAt" label="판매 종료일">
+            <Form.Item
+              name="discontinuedAt"
+              label="판매 종료일"
+              tooltip="판매하는 마지막 날입니다."
+              extra={isLimited && !discontinuedAt ? '한정 메뉴는 종료일을 알면 입력해 주세요. 없으면 대시보드에 경고로 표시됩니다.' : undefined}
+            >
               <DatePicker style={{ width: '100%' }} />
             </Form.Item>
           </Col>
