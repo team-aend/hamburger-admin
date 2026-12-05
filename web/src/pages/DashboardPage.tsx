@@ -45,7 +45,7 @@ export function DashboardPage() {
           const info = WARNING_INFO[w.code];
           const ok = w.count === 0;
           return (
-            <Col key={w.code} xs={24} md={12} xl={6}>
+            <Col key={w.code} xs={24} md={12} xl={8}>
               <Card
                 title={
                   <span>

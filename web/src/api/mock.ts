@@ -87,6 +87,7 @@ function seed(
     ingredientIds?: string[];
     image?: boolean;
     status?: ProductDetail['status'];
+    limited?: { releasedAt: string; discontinuedAt: string | null };
     history?: number[];
   },
 ) {
@@ -102,9 +103,9 @@ function seed(
     description: null,
     imageUrl: opts.image ? `https://placehold.co/400x300/f5d9a8/7a4b12?text=${encodeURIComponent(name)}` : null,
     status: opts.status ?? 'ACTIVE',
-    isLimited: false,
-    releasedAt: null,
-    discontinuedAt: null,
+    isLimited: !!opts.limited,
+    releasedAt: opts.limited?.releasedAt ?? null,
+    discontinuedAt: opts.limited?.discontinuedAt ?? null,
     ingredientIds: opts.ingredientIds ?? [],
     tagIds: [],
     updatedAt: '2026-10-10T09:00:00.000Z',
@@ -140,7 +141,7 @@ seed('2', '맥스파이시 상하이 버거', 'mcspicy-shanghai', { single: 6200
 seed('3', '불고기버거', 'bulgogi-burger', { single: null, set: 7100, kcal: nutrition(400, 15, 760), ingredientIds: ['1', '4', '9'] });
 seed('3', '새우버거', 'shrimp-burger', { single: 5100, set: 7100, kcal: nutrition(420, 13, 810), ingredientIds: ['3', '4', '10'], image: true });
 seed('4', '싸이버거', 'thigh-burger', { single: 5100, set: 7200, kcal: nutrition(616, 26, 1130), ingredientIds: ['2', '4', '10'], image: true });
-seed('4', '화이트갈릭싸이버거', 'white-garlic-thigh', { single: 5900, set: 8000, kcal: null, status: 'TEMPORARY' });
+seed('4', '화이트갈릭싸이버거', 'white-garlic-thigh', { single: 5900, set: 8000, kcal: null, limited: { releasedAt: '2026-11-01', discontinuedAt: '2026-11-30' } });
 
 const delay = <T>(value: T, ms = 200) =>
   new Promise<T>((resolve) => setTimeout(() => resolve(structuredClone(value)), ms));
@@ -258,6 +259,14 @@ const WARNING_RULES: { code: QualityWarningCode; test: (p: StoredProduct) => boo
     },
   },
   { code: 'NO_INGREDIENTS', test: (p) => p.ingredientIds.length === 0 },
+  { code: 'LIMITED_NO_END_DATE', test: (p) => p.isLimited && !p.discontinuedAt },
+  {
+    code: 'PAST_END_DATE',
+    test: (p) =>
+      p.status === 'ACTIVE' &&
+      !!p.discontinuedAt &&
+      p.discontinuedAt < new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }),
+  },
 ];
 
 /** 목업 최고 관리자 계정. 비밀번호 규칙·임시 비밀번호·가입 승인 흐름은 서버와 같게 흉내 낸다. */

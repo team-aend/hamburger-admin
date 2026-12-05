@@ -14,6 +14,10 @@ const WARNINGS = {
   NO_NUTRITION: `n.id IS NULL`,
   NO_STORE_PRICE: `COALESCE(pp.price, 0) <= 0`,
   NO_INGREDIENTS: `NOT EXISTS (SELECT 1 FROM product_ingredients pi WHERE pi.product_id = p.id)`,
+  // 기간 한정 메뉴는 한정 메뉴(is_limited) + 판매 기간(released_at~discontinued_at)으로 표시한다.
+  LIMITED_NO_END_DATE: `p.is_limited AND p.discontinued_at IS NULL`,
+  // 판매 종료일은 판매하는 마지막 날이다. 날짜는 한국 시간 기준.
+  PAST_END_DATE: `p.status = 'ACTIVE' AND p.discontinued_at < (NOW() AT TIME ZONE 'Asia/Seoul')::date`,
 } as const;
 
 type WarningCode = keyof typeof WARNINGS;

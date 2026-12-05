@@ -281,7 +281,9 @@ export type QualityWarningCode =
   | 'NO_IMAGE'
   | 'NO_NUTRITION'
   | 'NO_STORE_PRICE'
-  | 'NO_INGREDIENTS';
+  | 'NO_INGREDIENTS'
+  | 'LIMITED_NO_END_DATE'
+  | 'PAST_END_DATE';
 
 export interface QualityWarning {
   code: QualityWarningCode;
